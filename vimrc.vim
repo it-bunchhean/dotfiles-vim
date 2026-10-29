@@ -1,7 +1,6 @@
 syntax on
 filetype plugin indent on
 set nocompatible
-
 set number relativenumber
 set wrap
 set mouse=a
@@ -33,12 +32,7 @@ set scrolloff=8
 set termguicolors
 
 if exists('$TMUX')
-  " Force 256 color mode inside Tmux
   set t_Co=256
-  
-  " Disable true colors if you want the strict, classic default 256-color Vim palette
-  " (Uncomment the line below if colors still look off)
-  " set notermguicolors
 endif
 
 " Explicitly enforce the default theme and background style

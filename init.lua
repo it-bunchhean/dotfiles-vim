@@ -261,9 +261,7 @@ require("lazy").setup({
     },
 })
 
--- ─────────────────────────────────────────────
 -- General settings
--- ─────────────────────────────────────────────
 
 vim.opt.nu            = true
 vim.opt.relativenumber = true
@@ -301,28 +299,11 @@ vim.opt.autowriteall = true
 
 vim.opt.clipboard = "unnamedplus"
 
-vim.opt.termguicolors = true   -- was true; classic vim uses terminal's basic colors
-vim.opt.background = "dark"     -- "dark" or "light" depending on your terminal bg
+vim.opt.termguicolors = true   
+vim.opt.background = "dark"     
 vim.cmd.colorscheme("luna")
 
--- ─────────────────────────────────────────────
--- Transparent background
--- ─────────────────────────────────────────────
-
--- local transparent_groups = {
---     "Normal", "NormalNC", "NormalFloat",
---     "FloatBorder", "SignColumn", "EndOfBuffer",
--- }
--- for _, group in ipairs(transparent_groups) do
---     vim.api.nvim_set_hl(0, group, { bg = "none" })
--- end
--- vim.api.nvim_set_hl(0, "NvimTreeNormal",   { bg = "none" })
--- vim.api.nvim_set_hl(0, "NvimTreeNormalNC", { bg = "none" })
-
-
--- ─────────────────────────────────────────────
 -- LSP on_attach keymaps (global)
--- ─────────────────────────────────────────────
 
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
@@ -341,9 +322,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end,
 })
 
--- ─────────────────────────────────────────────
 -- Keymaps
--- ─────────────────────────────────────────────
 
 local keymap = vim.keymap
 
@@ -363,10 +342,6 @@ if tel_ok then
     keymap.set("n", "<leader>fr", builtin.oldfiles)
 end
 
--- ─────────────────────────────────────────────
--- Autocommands
--- ─────────────────────────────────────────────
-
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {
     callback = function() vim.highlight.on_yank() end,
@@ -382,9 +357,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- ─────────────────────────────────────────────
 -- Java (JDTLS)
--- ─────────────────────────────────────────────
 
 local jdtls_ok, jdtls = pcall(require, "jdtls")
 if jdtls_ok then
