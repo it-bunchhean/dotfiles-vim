@@ -1,58 +1,75 @@
+" Core
+set nocompatible
 syntax on
 filetype plugin indent on
-set nocompatible
-set number relativenumber
-set wrap
-set mouse=a
-inoremap jk <Esc>
-nmap <leader>w :w!<cr>
-nmap j gj
-nmap k gk
+set backspace=indent,eol,start
 
-nmap H ^
-nmap L \$
-
+" Leader Key
 let mapleader = " "
 
+" Interface
+set number
+set relativenumber
+set wrap
+set mouse=a
+set showcmd
+set laststatus=2
+set scrolloff=8
+set termguicolors
+
+" Colorscheme
+colorscheme default
+set background=dark
+
+if exists('$TMUX')
+    set t_Co=256
+endif
+
+" Indentation
 set tabstop=4
 set shiftwidth=4
 set expandtab
 set autoindent
 set smartindent
 
+" Search
 set incsearch
 set hlsearch
 set ignorecase
 set smartcase
-nnoremap <leader>/ :nohlsearch<cr>
 
-set showcmd
-set laststatus=2
-set scrolloff=8
-set termguicolors
-
-if exists('$TMUX')
-  set t_Co=256
-endif
-
-" Explicitly enforce the default theme and background style
-colorscheme default
-set background=dark  " Change to 'light' if you use a light terminal theme
-
-set backspace=indent,eol,start
-set clipboard=unnamedplus 
+" Editing
+set clipboard=unnamedplus
 set undofile
 set undodir=~/.vim/undodir
 set noswapfile
 set nobackup
 
+" Window Splitting
 set splitright
 set splitbelow
+
+" General Keybindings
+inoremap jk <Esc>
+nnoremap <leader>w :w!<CR>
+nnoremap <leader>q :q!<CR>
+nnoremap <leader>/ :nohlsearch<CR>
+
+" Navigation
+nnoremap j gj
+nnoremap k gk
+nnoremap H ^
+nnoremap L $
+
+" Window Navigation
 nnoremap <leader>h <C-w>h
 nnoremap <leader>j <C-w>j
 nnoremap <leader>k <C-w>k
 nnoremap <leader>l <C-w>l
 
-nmap <leader>q :q!<cr>
-nnoremap <leader>e :Explore<cr>
-nnoremap <leader>e :Lexplore<cr>
+" File Explorer
+nnoremap <leader>e :Explore<CR>
+nnoremap <leader>E :Lexplore<CR>
+
+" Clipboard
+vnoremap <leader>y :w !wl-copy<CR><CR>
