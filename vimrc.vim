@@ -1,75 +1,105 @@
-" Core
+" Basic settings
 set nocompatible
-syntax on
-filetype plugin indent on
-set backspace=indent,eol,start
+set encoding=utf-8
+set fileencoding=utf-8
+set mouse=a
 
-" Leader Key
-let mapleader = " "
-
-" Interface
 set number
 set relativenumber
-set wrap
-set mouse=a
-set showcmd
-set laststatus=2
-set scrolloff=8
-set termguicolors
-
-" Colorscheme
-colorscheme default
-set background=dark
-
-if exists('$TMUX')
-    set t_Co=256
-endif
+set showmatch
+set wildmenu
+set hidden
 
 " Indentation
 set tabstop=4
 set shiftwidth=4
+set softtabstop=4
 set expandtab
 set autoindent
 set smartindent
 
 " Search
-set incsearch
 set hlsearch
+set incsearch
 set ignorecase
 set smartcase
 
-" Editing
-set clipboard=unnamedplus
+" Display
+syntax enable
+filetype plugin indent on
+
+set background=dark
+set laststatus=1
+set ruler
+set signcolumn=no
+
+if has('termguicolors')
+    set termguicolors
+endif
+
+" Backup and undo
+set nobackup
+set nowritebackup
+set noswapfile
+
 set undofile
 set undodir=~/.vim/undodir
-set noswapfile
-set nobackup
-
-" Window Splitting
-set splitright
-set splitbelow
-
-" General Keybindings
-inoremap jk <Esc>
-nnoremap <leader>w :w!<CR>
-nnoremap <leader>q :q!<CR>
-nnoremap <leader>/ :nohlsearch<CR>
-
-" Navigation
-nnoremap j gj
-nnoremap k gk
-nnoremap H ^
-nnoremap L $
-
-" Window Navigation
-nnoremap <leader>h <C-w>h
-nnoremap <leader>j <C-w>j
-nnoremap <leader>k <C-w>k
-nnoremap <leader>l <C-w>l
-
-" File Explorer
-nnoremap <leader>e :Explore<CR>
-nnoremap <leader>E :Lexplore<CR>
 
 " Clipboard
-vnoremap <leader>y :w !wl-copy<CR><CR>
+if has('clipboard')
+    set clipboard=unnamedplus
+endif
+
+" Leader key
+let mapleader = " "
+
+" Key mappings
+nnoremap <leader>w :write<CR>
+nnoremap <leader>q :quit<CR>
+nnoremap <leader>x :wq<CR>
+inoremap jk <Esc>
+nnoremap <Esc> :nohlsearch<CR>
+
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Plugins
+call plug#begin('~/.vim/plugged')
+
+Plug 'preservim/nerdtree'
+
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
+
+Plug 'tpope/vim-fugitive'
+Plug 'airblade/vim-gitgutter'
+
+" Plug 'vim-airline/vim-airline'
+" Plug 'vim-airline/vim-airline-themes'
+
+Plug 'morhetz/gruvbox'
+
+Plug 'jiangmiao/auto-pairs'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-surround'
+
+call plug#end()
+
+" Plugin configuration
+nnoremap <leader>n :NERDTreeToggle<CR>
+
+nnoremap <leader>f :Files<CR>
+nnoremap <leader>b :Buffers<CR>
+nnoremap <leader>g :GFiles<CR>
+
+nnoremap <leader>gs :Git<CR>
+
+" Colorscheme
+" colorscheme gruvbox
+
+" Airline
+let g:airline#extensions#tabline#enabled = 1
+let g:airline_powerline_fonts = 1
+let g:airline_theme = 'dark'
