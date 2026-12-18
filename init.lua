@@ -32,22 +32,29 @@ require("lazy").setup({
         "wtfox/luna.nvim",
         lazy     = false,
         priority = 1000,
-        opts     = {
-            -- transparent = false,
-            -- accent = 1.0, -- 0-1, blends syntax accents toward grey_light; 1 = full color
+    },
+
+    -- Java / Kotlin: IntelliJ LSP (experimental, needs Neovim 0.11+)
+    -- Must NOT be lazy-loaded by filetype, it imports the project at startup.
+    {
+        "JetBrains/intellij-lsp.nvim",
+        lazy         = false,
+        dependencies = { "mfussenegger/nvim-dap" }, -- optional: run & debug
+        opts = {
+            accept_eula = true,  -- read EULA.txt in the downloaded bundle first
+            -- default_sdk = "/path/to/jdk-21", -- JDK for projects that don't configure one
+
+            -- nvim-cmp handles completion, so turn off the plugin's own menu/<CR> handling
+            autotrigger             = false,
+            word_triggers           = false,
+            enter_accepts_completion = false,
+
+            -- keep your luna colorscheme instead of the bundled islands-dark
+            colorscheme = false,
         },
     },
 
-    -- LSP
-    { "neovim/nvim-lspconfig" },
-
-    -- Java LSP
-    {
-        "mfussenegger/nvim-jdtls",
-        ft = { "java" },
-    },
-
-    -- Go LSP + tooling
+    -- Go LSP + tooling (go.nvim pulls in nvim-lspconfig itself)
     {
         "ray-x/go.nvim",
         dependencies = {
@@ -85,7 +92,6 @@ require("lazy").setup({
             })
         end,
     },
-
 
     -- Auto close brackets / braces / quotes
     {
@@ -188,7 +194,7 @@ require("lazy").setup({
                 renderer = {
                     icons = {
                         show = {
-                            file         = false,
+                            file         = true,
                             folder       = true,
                             folder_arrow = true,
                             git          = true,
@@ -217,7 +223,7 @@ require("lazy").setup({
                         i = {
                             ["<C-k>"] = actions.move_selection_previous,
                             ["<C-j>"] = actions.move_selection_next,
-                            ["<C-q>"] = actions.send_selected_to_qflist + actions.open_qflist,
+                            ["<C-n>"] = actions.send_selected_to_qflist + actions.open_qflist,
                             ["<Esc>"] = actions.close,
                         },
                     },
@@ -240,96 +246,56 @@ require("lazy").setup({
         end,
     },
 
-    -- Smear Cursor
-    {
-        "sphamba/smear-cursor.nvim",
-        opts = {
-            smear_between_buffers            = true,
-            smear_between_neighbor_lines     = true,
-            smear_insert_mode                = true,
-            scroll_buffer_space              = true,
-            stiffness                        = 0.8,
-            trailing_stiffness               = 0.6,
-            stiffness_insert_mode            = 0.7,
-            trailing_stiffness_insert_mode   = 0.7,
-            damping                          = 0.95,
-            damping_insert_mode              = 0.95,
-            distance_stop_animating          = 0.5,
-            transparent_bg_fallback_color    = "#1e1e2e",
-            legacy_computing_symbols_support = false,
-        },
-    },
 })
 
 -- General settings
-
-vim.opt.nu            = true
-vim.opt.relativenumber = true
-
-vim.opt.tabstop     = 4
-vim.opt.softtabstop = 4
-vim.opt.shiftwidth  = 4
-vim.opt.expandtab   = true
-
-vim.opt.smartindent = true
-vim.opt.wrap        = false
-
-vim.opt.swapfile = false
-vim.opt.backup   = false
-vim.opt.undodir  = os.getenv("HOME") .. "/.vim/undodir"
-vim.opt.undofile = true
-
-vim.opt.hlsearch  = false
-vim.opt.incsearch = true
-
-vim.opt.termguicolors = true
-
-vim.opt.scrolloff  = 8
-vim.opt.signcolumn = "yes"
+vim.opt.nu             = true
+vim.opt.number = true
+vim.opt.tabstop        = 4
+vim.opt.softtabstop    = 4
+vim.opt.shiftwidth     = 4
+vim.opt.expandtab      = true
+vim.opt.smartindent    = true
+vim.opt.wrap           = false
+vim.opt.swapfile       = false
+vim.opt.backup         = false
+vim.opt.undodir        = os.getenv("HOME") .. "/.vim/undodir"
+vim.opt.undofile       = true
+vim.opt.hlsearch       = false
+vim.opt.termguicolors  = true
+vim.opt.scrolloff      = 8
+vim.opt.signcolumn     = "yes"
 vim.opt.isfname:append("@-@")
-
-vim.opt.updatetime = 50
-
-vim.opt.relativenumber = true
-vim.opt.cursorline = true
-
-vim.opt.ignorecase   = true
-vim.opt.smartcase    = true
-vim.opt.autowriteall = true
-
-vim.opt.clipboard = "unnamedplus"
-
-vim.opt.termguicolors = true   
-vim.opt.background = "dark"     
+vim.opt.updatetime     = 50
+vim.opt.ignorecase     = true
+vim.opt.smartcase      = true
+vim.opt.autowriteall   = true
+vim.opt.clipboard      = "unnamedplus"
+vim.opt.background     = "dark"
 vim.cmd.colorscheme("luna")
 
 -- LSP on_attach keymaps (global)
-
+-- Neovim 0.11 already provides: grn (rename), gra (code action), gri, grr, K, [d / ]d
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
         local opts = { buffer = ev.buf, silent = true }
-        vim.keymap.set("n", "gd",         vim.lsp.buf.definition,  opts)
-        vim.keymap.set("n", "gD",         vim.lsp.buf.declaration, opts)
+        vim.keymap.set("n", "gd",         vim.lsp.buf.definition,     opts)
+        vim.keymap.set("n", "gD",         vim.lsp.buf.declaration,    opts)
         vim.keymap.set("n", "gi",         vim.lsp.buf.implementation, opts)
-        vim.keymap.set("n", "K",          vim.lsp.buf.hover,       opts)
-        vim.keymap.set("n", "gr",         vim.lsp.buf.references,  opts)
-        vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,      opts)
-        vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
-        vim.keymap.set("n", "<leader>f",  vim.lsp.buf.format,      opts)
-        vim.keymap.set("n", "<leader>d",  vim.diagnostic.open_float, opts)
-        vim.keymap.set("n", "[d",         vim.diagnostic.goto_prev, opts)
-        vim.keymap.set("n", "]d",         vim.diagnostic.goto_next, opts)
+        vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,         opts)
+        vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action,    opts)
+        vim.keymap.set("n", "<leader>f",  vim.lsp.buf.format,         opts)
+        -- was <leader>d; moved because intellij-lsp uses <leader>d* for debugging
+        vim.keymap.set("n", "gl",         vim.diagnostic.open_float,  opts)
     end,
 })
 
 -- Keymaps
-
 local keymap = vim.keymap
 
 keymap.set("i", "jk",        "<Esc>")
 keymap.set("n", "<leader>w", ":w<CR>")
 keymap.set("n", "<leader>q", ":q<CR>")
-keymap.set("n", "<leader>h", ":nohlsearch<CR>")
 keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>")
 
 -- Telescope keymaps
@@ -356,63 +322,3 @@ vim.api.nvim_create_autocmd("FileType", {
         vim.opt_local.shiftwidth = 4
     end,
 })
-
--- Java (JDTLS)
-
-local jdtls_ok, jdtls = pcall(require, "jdtls")
-if jdtls_ok then
-    local home = os.getenv("HOME")
-
-    local jdtls_path    = home .. "/.local/share/jdtls"
-    local launcher      = vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar")
-    local workspace_dir = home .. "/.cache/jdtls/" .. vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-
-    local lombok_matches = vim.fn.split(
-        vim.fn.glob(home .. "/.m2/repository/org/projectlombok/lombok/*/lombok-*.jar"), "\n"
-    )
-    local lombok_path = lombok_matches[1] or ""
-    local lombok_cmd  = (lombok_path ~= "") and ("-javaagent:" .. lombok_path) or nil
-
-    local java_cmd = {
-        "java",
-        "-Declipse.application=org.eclipse.jdt.ls.core.id1",
-        "-Declipse.product=org.eclipse.jdt.ls.core.product",
-        "-Dlog.level=ALL",
-        "-Xms1g",
-        "--add-modules=ALL-SYSTEM",
-    }
-    if lombok_cmd then table.insert(java_cmd, lombok_cmd) end
-    vim.list_extend(java_cmd, {
-        "-jar",           launcher,
-        "-configuration", jdtls_path .. "/config_linux",
-        "-data",          workspace_dir,
-    })
-
-    local jdtls_config = {
-        cmd          = java_cmd,
-        capabilities = require("cmp_nvim_lsp").default_capabilities(),
-        root_dir     = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml" }),
-        on_attach    = function(client, bufnr)
-            local opts = { silent = true, buffer = bufnr }
-            vim.keymap.set("n", "<leader>oi", jdtls.organize_imports,    opts)
-            vim.keymap.set("n", "<leader>ev", jdtls.extract_variable,    opts)
-            vim.keymap.set("n", "<leader>ec", jdtls.extract_constant,    opts)
-            vim.keymap.set("n", "<leader>tm", jdtls.test_nearest_method, opts)
-        end,
-    }
-
-    vim.api.nvim_create_autocmd("FileType", {
-        pattern  = "java",
-        callback = function() jdtls.start_or_attach(jdtls_config) end,
-    })
-
-    vim.api.nvim_create_autocmd("BufWritePre", {
-        pattern  = "*.java",
-        callback = function()
-            vim.lsp.buf.code_action({
-                context = { only = { "source.organizeImports" } },
-                apply   = true,
-            })
-        end,
-    })
-end
