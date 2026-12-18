@@ -34,24 +34,10 @@ require("lazy").setup({
         priority = 1000,
     },
 
-    -- Java / Kotlin: IntelliJ LSP (experimental, needs Neovim 0.11+)
-    -- Must NOT be lazy-loaded by filetype, it imports the project at startup.
+    -- Java LSP
     {
-        "JetBrains/intellij-lsp.nvim",
-        lazy         = false,
-        dependencies = { "mfussenegger/nvim-dap" }, -- optional: run & debug
-        opts = {
-            accept_eula = true,  -- read EULA.txt in the downloaded bundle first
-            -- default_sdk = "/path/to/jdk-21", -- JDK for projects that don't configure one
-
-            -- nvim-cmp handles completion, so turn off the plugin's own menu/<CR> handling
-            autotrigger             = false,
-            word_triggers           = false,
-            enter_accepts_completion = false,
-
-            -- keep your luna colorscheme instead of the bundled islands-dark
-            colorscheme = false,
-        },
+        "mfussenegger/nvim-jdtls",
+        ft = { "java" },
     },
 
     -- Go LSP + tooling (go.nvim pulls in nvim-lspconfig itself)
@@ -250,7 +236,7 @@ require("lazy").setup({
 
 -- General settings
 vim.opt.nu             = true
-vim.opt.number = true
+vim.opt.relativenumber = true
 vim.opt.tabstop        = 4
 vim.opt.softtabstop    = 4
 vim.opt.shiftwidth     = 4
@@ -285,8 +271,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
         vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,         opts)
         vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action,    opts)
         vim.keymap.set("n", "<leader>f",  vim.lsp.buf.format,         opts)
-        -- was <leader>d; moved because intellij-lsp uses <leader>d* for debugging
-        vim.keymap.set("n", "gl",         vim.diagnostic.open_float,  opts)
+        vim.keymap.set("n", "<leader>d",  vim.diagnostic.open_float,  opts)
     end,
 })
 
@@ -322,3 +307,62 @@ vim.api.nvim_create_autocmd("FileType", {
         vim.opt_local.shiftwidth = 4
     end,
 })
+
+-- Java (JDTLS)
+local jdtls_ok, jdtls = pcall(require, "jdtls")
+if jdtls_ok then
+    local home = os.getenv("HOME")
+
+    local jdtls_path    = home .. "/.local/share/jdtls"
+    local launcher      = vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar")
+    local workspace_dir = home .. "/.cache/jdtls/" .. vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
+
+    local lombok_matches = vim.fn.split(
+        vim.fn.glob(home .. "/.m2/repository/org/projectlombok/lombok/*/lombok-*.jar"), "\n"
+    )
+    local lombok_path = lombok_matches[1] or ""
+    local lombok_cmd  = (lombok_path ~= "") and ("-javaagent:" .. lombok_path) or nil
+
+    local java_cmd = {
+        "java",
+        "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+        "-Declipse.product=org.eclipse.jdt.ls.core.product",
+        "-Dlog.level=ALL",
+        "-Xms1g",
+        "--add-modules=ALL-SYSTEM",
+    }
+    if lombok_cmd then table.insert(java_cmd, lombok_cmd) end
+    vim.list_extend(java_cmd, {
+        "-jar",           launcher,
+        "-configuration", jdtls_path .. "/config_linux",
+        "-data",          workspace_dir,
+    })
+
+    local jdtls_config = {
+        cmd          = java_cmd,
+        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+        root_dir     = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml" }),
+        on_attach    = function(client, bufnr)
+            local opts = { silent = true, buffer = bufnr }
+            vim.keymap.set("n", "<leader>oi", jdtls.organize_imports,    opts)
+            vim.keymap.set("n", "<leader>ev", jdtls.extract_variable,    opts)
+            vim.keymap.set("n", "<leader>ec", jdtls.extract_constant,    opts)
+            vim.keymap.set("n", "<leader>tm", jdtls.test_nearest_method, opts)
+        end,
+    }
+
+    vim.api.nvim_create_autocmd("FileType", {
+        pattern  = "java",
+        callback = function() jdtls.start_or_attach(jdtls_config) end,
+    })
+
+    vim.api.nvim_create_autocmd("BufWritePre", {
+        pattern  = "*.java",
+        callback = function()
+            vim.lsp.buf.code_action({
+                context = { only = { "source.organizeImports" } },
+                apply   = true,
+            })
+        end,
+    })
+end
